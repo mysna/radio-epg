@@ -273,6 +273,16 @@ def test_chuncheon_mbc_parser_normalizes_times_that_wrap_past_midnight() -> None
     assert starts == ["05:00", "23:05", "24:00", "26:00"]
 
 
+def test_chuncheon_mbc_parser_places_a_special_listed_out_of_order() -> None:
+    text = (FIXTURES / "chmbc-chuncheon-sfm-out-of-order.html").read_text()
+
+    rows = chuncheon_mbc(text, date(2026, 11, 30), "mbc.sfm.chuncheon")
+
+    starts = [row.start for row in rows["mbc.sfm.chuncheon"]]
+    assert starts == ["05:00", "05:05", "19:00", "19:10", "20:00", "23:05", "24:00"]
+    assert rows["mbc.sfm.chuncheon"][3].title.startswith("여기 이슈 강원")
+
+
 def test_phmbc_parser_reads_the_date_specific_schedule_page() -> None:
     text = (FIXTURES / "mbc-pohang-am.html").read_text()
 

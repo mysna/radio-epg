@@ -203,7 +203,25 @@ def chuncheon_mbc(text: str, day: date, channel: str) -> dict[str, tuple[Schedul
         title = title_node.get_text(" ", strip=True)
         if match and title:
             entries.append((f"{int(match.group(1)):02d}:{match.group(2)}", title))
-    return {channel: _rows(channel, day, _normalize_wrapping_times(entries))}
+    return {channel: _rows(channel, day, _normalize_wrapping_times(_chuncheon_in_order(entries)))}
+
+
+# 춘천MBC는 특집을 끼워 넣을 때 행을 제자리가 아니라 목록 앞쪽에 두기도 한다
+# (예: 2026-11-30 표준FM의 "19시 10분" 특집이 05시 00분 바로 다음 행). 그대로
+# 두면 _normalize_wrapping_times가 자정을 두 번 넘긴 걸로 봐서 48시가 나오므로,
+# 첫 행 시각을 방송일 시작으로 보고 그보다 이른 시각은 다음 날로 쳐서 안정 정렬한다.
+def _chuncheon_in_order(entries: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    if not entries:
+        return entries
+
+    def minutes(entry: tuple[str, str]) -> int:
+        hour, minute = (int(part) for part in entry[0].split(":"))
+        return hour * 60 + minute
+
+    first = minutes(entries[0])
+    return sorted(
+        entries, key=lambda entry: minutes(entry) + (24 * 60 if minutes(entry) < first else 0)
+    )
 
 
 # 포항MBC는 표준FM/FM4U가 서로 다른 경로(scheduler_fm/scheduler_fm4u)로 완전히
