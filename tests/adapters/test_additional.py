@@ -833,6 +833,30 @@ def test_arirang_empty_schedule_yields_no_schedules_instead_of_failing() -> None
     assert not result.schedules
 
 
+def test_ytn_unpublished_next_day_yields_no_schedules_for_that_day_only() -> None:
+    fixture = (FIXTURES / "ytn.html").read_text(encoding="utf-8")
+    next_day = date(2026, 7, 15)
+    empty_page = (
+        f"<meta property='og:url' content='daily.php?ymd={next_day:%Y%m%d}'>"
+        '<div id="schedule2"><div style="margin:40px;">등록된 편성표가 없습니다.</div></div>'
+    )
+
+    class Client:
+        async def get(self, url: str, **kwargs: object) -> httpx.Response:
+            params = kwargs.get("params")
+            assert isinstance(params, dict)
+            text = fixture if params["ymd"] == f"{DAY:%Y%m%d}" else empty_page
+            return httpx.Response(200, text=text, request=httpx.Request("GET", url))
+
+    adapter = AdditionalStationAdapter(
+        _source("ytn", "https://radio.ytn.co.kr/schedule/daily.php"), client=Client()
+    )
+    result = asyncio.run(adapter.collect(CollectionWindow(DAY, next_day)))
+
+    assert result.schedules
+    assert {event.broadcast_date for event in result.schedules} == {DAY}
+
+
 @pytest.mark.parametrize(
     ("fixture_name", "channel", "first_title"),
     [

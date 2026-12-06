@@ -466,6 +466,9 @@ def vision_json(payload: Any, day: date, channel: str) -> dict[str, tuple[Schedu
     return {channel: _rows(channel, day, normalized, confidence=_VISION_CONFIDENCE)}
 
 
+_YTN_EMPTY_NOTICE = "등록된 편성표가 없습니다."
+
+
 def _ytn(text: str, day: date) -> dict[str, tuple[ScheduleRow, ...]]:
     _require_date(text, day)
     soup = BeautifulSoup(text, "html.parser")
@@ -1335,10 +1338,13 @@ class AdditionalStationAdapter:
                 except ValueError as error:
                     # 국방FM은 KST 새벽에 오늘·내일 편성이 모두 비어 올 때가 있다
                     # (2026-10-24/25 실행). 아리랑은 아직 안 올라온 다음 날 dsSchWeek가
-                    # 빈 배열이다(2026-11-07 실행). 실패가 아니라 "편성표 없음"으로 본다.
-                    if self.source.source_id not in {"kfn", "arirang"} or "no rows" not in str(
-                        error
-                    ):
+                    # 빈 배열이다(2026-11-07 실행). YTN은 다음 날 편성을 아직 안 올렸으면
+                    # 같은 페이지에 "등록된 편성표가 없습니다."만 보여준다(2026-12-05 22:41·
+                    # 23:27 실행, 12-07 월요일분). 실패가 아니라 "편성표 없음"으로 본다.
+                    empty_ok = self.source.source_id in {"kfn", "arirang"} or (
+                        self.source.source_id == "ytn" and _YTN_EMPTY_NOTICE in text
+                    )
+                    if not empty_ok or "no rows" not in str(error):
                         raise
                     parsed = {}
                 for channel, rows in parsed.items():
