@@ -150,7 +150,7 @@
     "source_url": "https://www.tjb.co.kr/sub0502/pairing/radio/date/",
     "priority": 100,
     "adapter": "tjb",
-    "enabled": true
+    "enabled": false
   },
   {
     "source_id": "ubc",

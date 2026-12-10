@@ -146,7 +146,7 @@
 | `sbs.powerfm.cheongju` | enabled | cjb |  |
 | `sbs.powerfm.chuncheon` | unsupported | g1 | g1tv.co.kr 자체는 접속되지만 FM 탭(/schedule/?mid=165_168_172)이 송출소 주파수/커버리지 표만 보여줄 뿐, 실제 프로그램 편성표를 아예 게시하지 않음 |
 | `sbs.powerfm.daegu` | enabled | tbc |  |
-| `sbs.powerfm.daejeon` | enabled | tjb |  |
+| `sbs.powerfm.daejeon` | unsupported | tjb | 2026-12-10 기준 GH Actions 스케줄 실행 4회 연속(12/9 01:49·02:54, 12/10 06:13·07:06 UTC 시작 실행, 12/8 04:58 실행도 실패)이 4회 재시도(약 70초)에도 매번 ConnectTimeout(TCP 연결 단계)으로 실패함. 같은 날 이 세션의 httpx는 같은 URL에 3회 모두 200 응답(47KB)을 받아 사이트는 정상 - GH Actions IP 대역 차단으로 판단. 파서 코드는 유지 |
 | `sbs.powerfm.gwangju` | enabled | kbc |  |
 | `sbs.powerfm.jeju` | enabled | jibs |  |
 | `sbs.powerfm.jeonju` | unsupported | jtv | jtv.co.kr이 클라우드 환경에서 접속 자체가 막혀 있음(직접 접속 3회 모두 ConnectError: Connection reset by peer) |

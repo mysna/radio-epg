@@ -1129,15 +1129,27 @@ class AdditionalStationAdapter:
         source_id = self.source.source_id
         endpoint = url or self.source.source_url
         if source_id == "obs":
-            response = await client.get(
-                endpoint,
-                params={
-                    "type": "radio",
-                    "year": day.strftime("%Y"),
-                    "month": day.strftime("%m"),
-                    "day": day.strftime("%d"),
-                },
-            )
+            # www.obs.co.kr이 GH Actions에서 ConnectTimeout(30초, TCP 연결 단계)으로
+            # 끊긴다(2026-12-09~10 스케줄 실행 4회 연속, 그 전에는 정상). 재시도가
+            # 없어 한 번의 연결 실패로 바로 실패했으므로 kfn과 같은 재시도+backoff를 쓴다.
+            import httpx
+
+            for attempt in range(4):
+                try:
+                    response = await client.get(
+                        endpoint,
+                        params={
+                            "type": "radio",
+                            "year": day.strftime("%Y"),
+                            "month": day.strftime("%m"),
+                            "day": day.strftime("%d"),
+                        },
+                    )
+                    break
+                except (httpx.ConnectError, httpx.ConnectTimeout):
+                    if attempt == 3:
+                        raise
+                    await asyncio.sleep(5.0 * (attempt + 1))
         elif source_id == "ifm":
             # www.ifm.kr은 응답이 느리고(샌드박스에서 20~28초) GH Actions에서 가끔
             # 응답 도중 연결이 끊긴다(RemoteProtocolError 2026-11-06·11-11, ReadError
