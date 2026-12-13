@@ -1,7 +1,7 @@
 {
-  "week_of": "2026-12-07",
-  "read_at": "2026-12-06T20:06:38Z",
-  "source_note": "https://www.usmbc.co.kr/StandardFMProgramming/1/read/196157 (2026년 12월 2주차 주간 편성표(표준FM), 12/7-12/13)",
+  "week_of": "2026-12-14",
+  "read_at": "2026-12-13T20:03:00Z",
+  "source_note": "https://www.usmbc.co.kr/StandardFMProgramming/1/read/196490 (2026년 12월 3주차 주간 편성표(표준FM), 12/14-12/20)",
   "days": {
     "monday": [
       {
@@ -323,6 +323,10 @@
       {
         "start": "09:00",
         "title": "여성시대 양희은·김일중입니다"
+      },
+      {
+        "start": "10:30",
+        "title": "여성시대 3부 / 라디오 대담"
       },
       {
         "start": "11:00",
